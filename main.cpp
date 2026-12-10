@@ -2,8 +2,7 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
-#include "include/Lexer.h"
-#include "include/Parser_App.h"
+#include "include/Utilidades.h"
 #include "include/Evaluador.h"
 
 using namespace calculo;
@@ -31,9 +30,8 @@ int main() {
     for (const Caso& c : casos) {
         std::cout << c.expresion << "  con x = " << c.x << "   =>   ";
         try {
-            Lexer lexer(c.expresion);
-            Parser parser(lexer.tokenizar());
-            NodoPtr arbol = parser.parsear();
+            NodoPtr arbol = parsearTexto(c.expresion);
+            std::cout << aTexto(arbol) << " = " << evaluar(arbol, c.x) << "\n";
             std::cout << evaluar(arbol, c.x) << "\n";
         } catch (const std::runtime_error& e) {
             std::cout << "ERROR: " << e.what() << "\n";
