@@ -1,4 +1,3 @@
-// src/Derivada.cpp
 #include "../include/Derivada.h"
 #include "../include/Simplificador.h"
 #include <stdexcept>
@@ -13,7 +12,11 @@ namespace calculo {
     static NodoPtr pot(NodoPtr a, NodoPtr b)      { return crearBinario(TipoNodo::Potencia, a, b); }
     static NodoPtr fn(const std::string& n, NodoPtr a) { return crearFuncion(n, a); }
 
-    static bool esNumero(const NodoPtr& n) { return n->tipo == TipoNodo::Numero; }
+    static bool dependeDeX(const NodoPtr& n) {
+        if (!n) return false;
+        if (n->tipo == TipoNodo::Variable) return true;
+        return dependeDeX(n->izq) || dependeDeX(n->der);
+    }
 
     NodoPtr derivarCrudo(const NodoPtr& f) {
         switch (f->tipo) {
@@ -37,10 +40,10 @@ namespace calculo {
 
             case TipoNodo::Potencia: {
                 NodoPtr u = f->izq, v = f->der;
-                if (esNumero(v)) {
-                    return mul(mul(v, pot(u, num(v->valor - 1))), derivarCrudo(u));
+                if (!dependeDeX(v)) {   
+                    return mul(mul(v, pot(u, res(v, num(1)))), derivarCrudo(u));
                 }
-                if (esNumero(u)) {
+                if (!dependeDeX(u)) {   
                     return mul(mul(f, fn("ln", u)), derivarCrudo(v));
                 }
                 NodoPtr interior = sum(mul(derivarCrudo(v), fn("ln", u)),
@@ -76,4 +79,4 @@ namespace calculo {
         return simplificar(derivarCrudo(f));
     }
 
-} // namespace calculo
+} 
