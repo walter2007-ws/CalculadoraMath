@@ -4,6 +4,7 @@
 #include <cmath>
 #include <set>
 #include <utility>
+#include <map>
 
 namespace calculo{
     Lexer::Lexer(std::string entrada) : entrada_(std::move(entrada)) {}
@@ -52,12 +53,23 @@ namespace calculo{
         return Token(tipoToken::Numero, texto, std::stod(texto));
     }
 
+    static std::string normalizarNombre(const std::string& p) {
+        static const std::map<std::string, std::string> alias = {
+            {"sen", "sin"}, {"tg", "tan"}, {"ctg", "cot"}, {"cotg", "cot"},
+            {"arcsin", "asin"}, {"arcsen", "asin"}, {"arccos", "acos"},
+            {"arctan", "atan"}, {"arctg", "atan"},
+            {"arccot", "acot"}, {"arcctg", "acot"}, {"arccotg", "acot"}
+        };
+        auto it = alias.find(p);
+        return it != alias.end() ? it->second : p;
+    }
+
     Token Lexer::leerPalabra() {
         size_t inicio = pos_;
         while (pos_ < entrada_.size() && std::isalpha(static_cast<unsigned char>(entrada_[pos_])))
             pos_++;
 
-        std::string palabra = entrada_.substr(inicio, pos_ - inicio);
+        std::string palabra = normalizarNombre(entrada_.substr(inicio, pos_ - inicio));
 
         if (palabra == "x")  return Token(tipoToken::Variable, palabra);
         if (palabra == "pi") return Token(tipoToken::Numero, palabra, std::acos(-1.0));
@@ -69,7 +81,8 @@ namespace calculo{
 
     bool Lexer::esFuncion(const std::string& palabra) const {
         static const std::set<std::string> funciones =
-            {"sin", "cos", "tan", "ln", "exp", "sqrt", "abs"};
+            {"sin", "cos", "tan", "cot", "asin", "acos", "atan", "acot",
+            "ln", "log", "exp", "sqrt", "abs"};
         return funciones.count(palabra) > 0;
     }
 

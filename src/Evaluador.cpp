@@ -7,9 +7,12 @@ namespace calculo{
         if (nombre == "sin")  return std::sin(v);
         if (nombre == "cos")  return std::cos(v);
         if (nombre == "tan")  return std::tan(v);
-        if (nombre == "sinh")  return std::sinh(v);
-        if (nombre == "cosh")  return std::cosh(v);
-        if (nombre == "tanh")  return std::tanh(v);
+        if (nombre == "cot")  return std::cos(v) / std::sin(v);
+        if (nombre == "asin") return std::asin(v);
+        if (nombre == "acos") return std::acos(v);
+        if (nombre == "atan") return std::atan(v);
+        if (nombre == "acot") return std::acos(-1.0) / 2 - std::atan(v);
+        if (nombre == "log")  return std::log10(v);
         if (nombre == "ln")   return std::log(v);
         if (nombre == "exp")  return std::exp(v);
         if (nombre == "sqrt") return std::sqrt(v);

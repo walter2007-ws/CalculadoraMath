@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include "include/Utilidades.h"
 #include "include/Evaluador.h"
+#include "include/Derivada.h"
 
 using namespace calculo;
 
@@ -13,29 +14,20 @@ struct Caso {
 };
 
 int main() {
-    std::vector<Caso> casos = {
-        {"x^2 + 1", 3},
-        {"-x^2", 3},
-        {"2^3^2", 0},
-        {"sin(pi/2)", 0},
-        {"(x^2 - 1)/(x - 1)", 2},
-        {"(x^2 - 1)/(x - 1)", 1},
-        {"1/x", 0},
-        {"sqrt(x)", -1},
-        {"ln(x)", 0},
-        {"abs(x - 5)", 2},
-        {"exp(0) + cos(0)", 0}
+    std::vector<std::string> casos = {
+    "x^3 + 2x", "3x^2", "x*sin(x)", "1/x", "sin(x^2)", "2^x", "x^x",
+    "e^x", "ln(x)", "log(x)", "ln(x)/ln(2)",
+    "tg(x)", "cotg(x)", "sen(x)",
+    "arcsin(x)", "arccos(x)", "arctg(x)", "arccot(x)"
     };
 
-    for (const Caso& c : casos) {
-        std::cout << c.expresion << "  con x = " << c.x << "   =>   ";
-        try {
-            NodoPtr arbol = parsearTexto(c.expresion);
-            std::cout << aTexto(arbol) << " = " << evaluar(arbol, c.x) << "\n";
-            std::cout << evaluar(arbol, c.x) << "\n";
-        } catch (const std::runtime_error& e) {
-            std::cout << "ERROR: " << e.what() << "\n";
-        }
+    double h = 1e-6, x0 = 0.5;
+    for (const std::string& c : casos) {
+        NodoPtr f = parsearTexto(c);
+        double aprox  = (evaluar(f, x0 + h) - evaluar(f, x0 - h)) / (2 * h);
+        double exacta = evaluar(derivar(f), x0);
+        std::cout << c << "  =>  " << aTexto(derivar(f))
+                << "   (aprox " << aprox << ", exacta " << exacta << ")\n";
     }
     return 0;
 }
