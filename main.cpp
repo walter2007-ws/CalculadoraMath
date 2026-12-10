@@ -1,53 +1,40 @@
 #include <iostream>
-#include <sstream>
 #include <string>
 #include <vector>
 #include <stdexcept>
 #include "include/Lexer.h"
 #include "include/Parser_App.h"
+#include "include/Evaluador.h"
 
 using namespace calculo;
 
-// Convierte el arbol a texto con parentesis completos
-std::string aTexto(const NodoPtr& n) {
-    switch (n->tipo) {
-        case TipoNodo::Numero: {
-            std::ostringstream ss;
-            ss << n->valor;
-            return ss.str();
-        }
-        case TipoNodo::Variable:       return "x";
-        case TipoNodo::Suma:           return "(" + aTexto(n->izq) + " + " + aTexto(n->der) + ")";
-        case TipoNodo::Resta:          return "(" + aTexto(n->izq) + " - " + aTexto(n->der) + ")";
-        case TipoNodo::Multiplicacion: return "(" + aTexto(n->izq) + " * " + aTexto(n->der) + ")";
-        case TipoNodo::Division:       return "(" + aTexto(n->izq) + " / " + aTexto(n->der) + ")";
-        case TipoNodo::Potencia:       return "(" + aTexto(n->izq) + " ^ " + aTexto(n->der) + ")";
-        case TipoNodo::Negativo:       return "-(" + aTexto(n->izq) + ")";
-        case TipoNodo::Funcion:        return n->funcion + "(" + aTexto(n->izq) + ")";
-    }
-    return "?";
-}
+struct Caso {
+    std::string expresion;
+    double x;
+};
 
 int main() {
-    std::vector<std::string> casos = {
-        "2 + 3x",
-        "10 - 3 - 2",
-        "2^3^2",
-        "-x^2",
-        "(x^2 - 1)/(x - 1)",
-        "sin(x)cos(x)",
-        "2 3",        // debe dar error
-        "(x + 1",     // debe dar error
-        "sin x"       // debe dar error
+    std::vector<Caso> casos = {
+        {"x^2 + 1", 3},
+        {"-x^2", 3},
+        {"2^3^2", 0},
+        {"sin(pi/2)", 0},
+        {"(x^2 - 1)/(x - 1)", 2},
+        {"(x^2 - 1)/(x - 1)", 1},
+        {"1/x", 0},
+        {"sqrt(x)", -1},
+        {"ln(x)", 0},
+        {"abs(x - 5)", 2},
+        {"exp(0) + cos(0)", 0}
     };
 
-    for (const std::string& caso : casos) {
-        std::cout << caso << "   =>   ";
+    for (const Caso& c : casos) {
+        std::cout << c.expresion << "  con x = " << c.x << "   =>   ";
         try {
-            Lexer lexer(caso);
+            Lexer lexer(c.expresion);
             Parser parser(lexer.tokenizar());
             NodoPtr arbol = parser.parsear();
-            std::cout << aTexto(arbol) << "\n";
+            std::cout << evaluar(arbol, c.x) << "\n";
         } catch (const std::runtime_error& e) {
             std::cout << "ERROR: " << e.what() << "\n";
         }
