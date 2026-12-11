@@ -1,0 +1,70 @@
+#include "../include/Utilidades.h"
+#include "../include/Evaluador.h"
+#include "../include/Derivada.h"
+#include "../include/DerivadaDefinicion.h"
+#include "../include/DerivadaPasos.h"
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <exception>
+#include <limits>
+#include <string>
+
+#if defined(_WIN32)
+  #define API extern "C" __declspec(dllexport)
+#else
+  #define API extern "C" __attribute__((visibility("default"))) __attribute__((used))
+#endif
+
+using namespace calculo;
+
+static thread_local std::string g_error;
+
+static char* copiar(const std::string& s) {
+    char* p = static_cast<char*>(std::malloc(s.size() + 1));
+    if (p) std::memcpy(p, s.c_str(), s.size() + 1);
+    return p;
+}
+
+API char* calc_derivar(const char* expr) {
+    try {
+        g_error.clear();
+        return copiar(aTexto(derivar(parsearTexto(expr))));
+    } catch (const std::exception& e) {
+        g_error = e.what();
+        return nullptr;
+    }
+}
+
+API char* calc_definicion(const char* expr, double x0) {
+    try {
+        g_error.clear();
+        return copiar(formatear(derivadaPorDefinicion(parsearTexto(expr), x0)));
+    } catch (const std::exception& e) {
+        g_error = e.what();
+        return nullptr;
+    }
+}
+
+API char* calc_pasos(const char* expr) {
+    try {
+        g_error.clear();
+        return copiar(formatearPasos(derivarConPasos(parsearTexto(expr))));
+    } catch (const std::exception& e) {
+        g_error = e.what();
+        return nullptr;
+    }
+}
+
+API double calc_evaluar(const char* expr, double x) {
+    try {
+        g_error.clear();
+        return evaluar(parsearTexto(expr), x);
+    } catch (const std::exception& e) {
+        g_error = e.what();
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+}
+
+API const char* calc_error() { return g_error.c_str(); }
+API void calc_liberar(char* p) { std::free(p); }
